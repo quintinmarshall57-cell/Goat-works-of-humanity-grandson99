@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>GOAT WORK OF HUMANITY</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>
+:root{
+ --bg:#050505;
+ --accent:#b00000;
+ --text:#ffffff;
+}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at top,#120000,#000);color:var(--text);font-family:'Anton',sans-serif}
+header{position:sticky;top:0;background:#000;padding:16px;border-bottom:1px solid #111;text-align:center;z-index:10}
+.brand{font-size:40px;letter-spacing:4px;color:var(--accent)}
+nav{display:flex;justify-content:space-around;margin-top:10px;font-size:14px}
+nav span{cursor:pointer}
+.hero{padding:80px 20px;text-align:center}
+.hero h1{font-size:60px;color:var(--accent)}
+.countdown{margin-top:10px;font-size:16px;letter-spacing:2px}
+.shop{padding:30px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:30px}
+.card img{width:100%;height:360px;object-fit:cover;border:1px solid #111}
+.card h3{margin:10px 0}
+.badge{color:#fff;background:var(--accent);display:inline-block;padding:4px 8px;font-size:12px}
+.modal,.admin,.cart,.lock{position:fixed;inset:0;background:#000;display:none;overflow:auto;z-index:20;padding:20px}
+.panel{max-width:420px;margin:auto}
+button,input,select,textarea{width:100%;padding:12px;margin-top:8px;background:#000;color:#fff;border:1px solid #333}
+button{background:var(--accent);border:none;letter-spacing:2px}
+.cart-item{display:flex;gap:10px;border-bottom:1px solid #111;padding-bottom:10px;margin-bottom:10px}
+.cart-item img{width:70px;height:70px;object-fit:cover}
+.footer{padding:40px;text-align:center;border-top:1px solid #111;font-size:13px}
+.footer span{display:block;margin-top:10px;cursor:pointer}
+</style>
+</head>
+
+<body>
+
+<div class="lock" id="lock">
+ <div class="panel">
+  <h2>ENTER DROP PASSWORD</h2>
+  <input id="dropPass">
+  <button onclick="unlock()">ENTER</button>
+ </div>
+</div>
+
+<header>
+ <div class="brand" id="brand"></div>
+ <nav>
+  <span onclick="showShop()">DROPS</span>
+  <span onclick="alert('Vault unlocks with ownership')">VAULT</span>
+  <span onclick="openCart()">CART</span>
+ </nav>
+</header>
+
+<section class="hero">
+ <h1>BUILT FROM NOTHING</h1>
+ <div class="countdown" id="timer"></div>
+</section>
+
+<section class="shop" id="shop"></section>
+
+<div class="modal" id="modal"></div>
+<div class="cart" id="cart"></div>
+<div class="admin" id="admin"></div>
+
+<div class="footer">
+ <p id="ig"></p>
+ <p id="email"></p>
+ <span onclick="openAdmin()">ADMIN</span>
+</div>
+
+<script>
+const ADMIN_PASS="GOAT123";
+
+let store = JSON.parse(localStorage.store || `{
+ "brand":"GOAT WORK OF HUMANITY",
+ "accent":"#b00000",
+ "instagram":"@BALLIN4REAL_",
+ "email":"marshallquintin26@gmail.com",
+ "dropLocked":false,
+ "dropPassword":"DROP123",
+ "sales":0,
+ "orders":0,
+ "products":[]
+}`);
+
+let cart=[];
+let current=null;
+
+function apply(){
+ document.documentElement.style.setProperty("--accent",store.accent);
+ brand.innerText=store.brand;
+ ig.innerText=store.instagram;
+ email.innerText=store.email;
+ if(store.dropLocked) lock.style.display="block";
+}
+
+function renderShop(){
+ shop.innerHTML="";
+ store.products.forEach((p,i)=>{
+  shop.innerHTML+=`
+   <div class="card" onclick="openProduct(${i})">
+    <img src="${p.front}">
+    <h3>${p.name}</h3>
+    <p>$${p.price}</p>
+    ${p.soldOut?'<span class="badge">SOLD OUT</span>':''}
+   </div>`;
+ });
+}
+
+function openProduct(i){
+ current=i;
+ let p=store.products[i];
+ modal.style.display="block";
+ modal.innerHTML=`
+  <div class="panel">
+   <img src="${p.front}" onclick="this.src=this.src===p.front?p.back:p.front">
+   <h2>${p.name}</h2>
+   <p>$${p.price}</p>
+   <p>${p.fit||""}</p>
+   <select>${p.sizes.length?p.sizes.map(s=>`<option>${s}</option>`):"<option>ALL SIZES</option>"}</select>
+   <button onclick="addToCart()">ADD TO CART</button>
+   <button onclick="closeModal()">CLOSE</button>
+  </div>`;
+}
+
+function addToCart(){
+ let p=store.products[current];
+ if(p.soldOut) return;
+ cart.push(p);
+ openCart();
+}
+
+function openCart(){
+ cartEl.style.display="block";
+ cartEl.innerHTML="<h2>CART</h2>";
+ let total=0;
+ cart.forEach((c,i)=>{
+  total+=Number(c.price);
+  cartEl.innerHTML+=`
+   <div class="cart-item">
+    <img src="${c.front}">
+    <div>
+     <p>${c.name}</p>
+     <p>$${c.price}</p>
+     <button onclick="cart.splice(${i},1);openCart()">REMOVE</button>
+    </div>
+   </div>`;
+ });
+ cartEl.innerHTML+=`<h3>TOTAL $${total}</h3><button onclick="checkout(${total})">CHECKOUT</button>`;
+}
+
+function checkout(total){
+ store.sales+=total;
+ store.orders+=1;
+ localStorage.store=JSON.stringify(store);
+ window.location="https://cash.app/$givememoneyeveryday";
+}
+
+function openAdmin(){
+ let p=prompt("ADMIN PASSWORD");
+ if(p!==ADMIN_PASS) return;
+ admin.style.display="block";
+ admin.innerHTML=`
+ <h2>ADMIN DASHBOARD</h2>
+ <p>Total Orders: ${store.orders}</p>
+ <p>Total Sales: $${store.sales}</p>
+
+ <h3>STORE SETTINGS</h3>
+ <input value="${store.brand}" onchange="store.brand=this.value;save()">
+ <input type="color" value="${store.accent}" onchange="store.accent=this.value;save()">
+ <input value="${store.instagram}" onchange="store.instagram=this.value;save()">
+ <input value="${store.email}" onchange="store.email=this.value;save()">
+
+ <h3>DROP CONTROL</h3>
+ <label><input type="checkbox" ${store.dropLocked?"checked":""} onchange="store.dropLocked=this.checked;save()"> Lock Store</label>
+ <input placeholder="Drop Password" value="${store.dropPassword}" onchange="store.dropPassword=this.value;save()">
+
+ <h3>PRODUCTS</h3>
+ ${store.products.map((p,i)=>`
+  <div>
+   ${p.name} SOLD:${p.sold||0}
+   <button onclick="del(${i})">DELETE</button>
+  </div>`).join("")}
+
+ <h3>ADD PRODUCT</h3>
+ <input id="n" placeholder="NAME">
+ <input id="pr" placeholder="PRICE">
+ <input id="fit" placeholder="FIT DETAILS">
+ <input id="sz" placeholder="SIZES">
+ <input type="file" id="f">
+ <input type="file" id="b">
+ <button onclick="add()">ADD</button>
+
+ <button onclick="admin.style.display='none'">CLOSE</button>
+ `;
+}
+
+function add(){
+ let fr=new FileReader(),ba=new FileReader();
+ fr.onload=()=>{
+  ba.onload=()=>{
+   store.products.push({
+    name:n.value.toUpperCase(),
+    price:pr.value,
+    fit:fit.value,
+    sizes:sz.value?sz.value.split(","):[],
+    front:fr.result,
+    back:ba.result,
+    soldOut:false,
+    sold:0
+   });
+   save();
+  };
+  ba.readAsDataURL(b.files[0]);
+ };
+ fr.readAsDataURL(f.files[0]);
+}
+
+function del(i){
+ store.products.splice(i,1);
+ save();
+}
+
+function save(){
+ localStorage.store=JSON.stringify(store);
+ apply();
+ renderShop();
+ openAdmin();
+}
+
+function closeModal(){modal.style.display="none"}
+
+function unlock(){
+ if(dropPass.value===store.dropPassword){
+  store.dropLocked=false;
+  save();
+  lock.style.display="none";
+ }
+}
+
+function countdown(){
+ let d=new Date("2025-12-31").getTime();
+ setInterval(()=>{
+  let t=d-Date.now();
+  timer.innerText=t>0?"NEXT DROP IN "+Math.floor(t/86400000)+" DAYS":"DROP LIVE";
+ },1000);
+}
+
+const cartEl=document.getElementById("cart");
+apply();renderShop();countdown();
+</script>
+
+</body>
+</html>
